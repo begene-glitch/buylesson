@@ -2,377 +2,310 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> 역발상 경매 스코어보드 v2</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- ★ [수정] 브라우저 탭 제목 교정 -->
+    <title>💡 역발상 경매</title>
     <style>
         body {
-            font-family: 'Malgun Gothic', sans-serif;
-            background-color: #1a1a1a;
+            background-color: #121212;
             color: #ffffff;
+            font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
             margin: 0;
-            padding: 20px;
+            padding: 15px 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
             min-height: 100vh;
-            overflow: hidden;
-            position: relative;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
         }
 
+        .header-container {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        /* ★ [수정] 민트색 메인 타이틀 스타일 유지 및 제목 교정 */
         h1 {
-            margin-bottom: 5px;
-            color: #00ffcc;
-            text-shadow: 0 0 10px rgba(0,255,204,0.5);
-            font-size: 2.5rem;
+            color: #00f2fe;
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin: 5px 0;
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
         }
 
         .subtitle {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .board-container {
+            background-color: #1e1e1e;
+            border-radius: 16px;
+            padding: 20px 15px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-sizing: border-box;
             margin-bottom: 25px;
-            color: #aaa;
-            font-size: 1.2rem;
         }
 
-        .chart-container {
+        .grid-columns {
             display: flex;
             justify-content: space-between;
-            width: 90%;
-            max-width: 1000px;
-            height: 52vh;
-            background-color: #2a2a2a;
-            border: 3px solid #444;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
-            z-index: 2;
+            gap: 10px;
+            width: 100%;
         }
 
-        .bar-wrapper {
+        .team-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .gauge-cell {
+            background-color: #2d2d2d;
+            height: 55px;
+            border-radius: 6px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid #222;
+        }
+
+        /* 모둠별 활성화 시 컬러 게이지 스펙 */
+        .team-1 .gauge-cell.active { background: linear-gradient(to top, #e53e3e, #ff5a5a); box-shadow: 0 0 12px rgba(229, 62, 62, 0.5); }
+        .team-2 .gauge-cell.active { background: linear-gradient(to top, #dd6b20, #f6ad55); box-shadow: 0 0 12px rgba(221, 107, 32, 0.5); }
+        .team-3 .gauge-cell.active { background: linear-gradient(to top, #d69e2e, #ecc94b); box-shadow: 0 0 12px rgba(214, 158, 46, 0.5); }
+        .team-4 .gauge-cell.active { background: linear-gradient(to top, #319795, #4fd1c5); box-shadow: 0 0 12px rgba(49, 151, 149, 0.5); }
+        .team-5 .gauge-cell.active { background: linear-gradient(to top, #3182ce, #63b3ed); box-shadow: 0 0 12px rgba(49, 130, 206, 0.5); }
+
+        .control-panel {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .team-control {
+            flex: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
-            width: 18%;
-            height: 100%;
-        }
-
-        .bar-track {
-            display: flex;
-            flex-direction: column-reverse;
-            width: 70%;
-            height: 100%;
-            background-color: #111;
-            border-radius: 8px;
-            overflow: hidden;
-            border: 2px solid #333;
-        }
-
-        .bar-block {
-            height: 4.8%;
-            margin: 0.1%;
-            background-color: #333;
-            transition: background-color 0.2s ease, box-shadow 0.2s ease;
-            border-radius: 2px;
-        }
-
-        /* 모둠별 시그니처 색상 */
-        .team-1 .active-block { background-color: #ff3366; box-shadow: 0 0 10px #ff3366; }
-        .team-2 .active-block { background-color: #ff9933; box-shadow: 0 0 10px #ff9933; }
-        .team-3 .active-block { background-color: #ffff33; box-shadow: 0 0 10px #ffff33; }
-        .team-4 .active-block { background-color: #33cc66; box-shadow: 0 0 10px #33cc66; }
-        .team-5 .active-block { background-color: #3399ff; box-shadow: 0 0 10px #3399ff; }
-
-        .control-container {
-            display: flex;
-            justify-content: space-between;
-            width: 90%;
-            max-width: 1000px;
-            margin-top: 25px;
-            z-index: 2;
-        }
-
-        .btn-group {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            width: 18%;
+            gap: 8px;
         }
 
         .score-display {
-            font-size: 1.8rem;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 2px;
         }
 
-        .btn-main {
+        .btn-team {
             width: 100%;
-            padding: 15px 10px;
-            font-size: 1.3rem;
-            font-weight: bold;
+            padding: 12px 5px;
+            font-size: 1rem;
+            font-weight: 800;
+            border: none;
+            border-radius: 8px;
             color: white;
-            border: none;
-            border-radius: 10px;
             cursor: pointer;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            transition: transform 0.1s, opacity 0.2s;
-        }
-
-        .btn-main:active { transform: scale(0.95); }
-
-        .team-1 .btn-main { background: linear-gradient(135deg, #ff3366, #cc0033); }
-        .team-2 .btn-main { background: linear-gradient(135deg, #ff9933, #cc6600); }
-        .team-3 .btn-main { background: linear-gradient(135deg, #e6e600, #b3b300); color: #000; }
-        .team-4 .btn-main { background: linear-gradient(135deg, #33cc66, #009933); }
-        .team-5 .btn-main { background: linear-gradient(135deg, #3399ff, #0066cc); }
-
-        .btn-sub-container {
-            display: flex;
-            width: 100%;
-            margin-top: 5px;
-            justify-content: center;
-        }
-
-        .btn-sub {
-            background-color: #444;
-            color: #fff;
-            border: none;
-            padding: 5px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 0.9rem;
-        }
-        .btn-sub:hover { background-color: #555; }
-
-        .action-bar {
-            display: flex;
-            gap: 20px;
-            margin-top: 30px;
-            z-index: 2;
-        }
-
-        .finish-btn {
-            background: linear-gradient(135deg, #00ffcc, #009977);
-            color: #000;
-            font-size: 1.4rem;
-            font-weight: bold;
-            border: none;
-            padding: 12px 40px;
-            border-radius: 30px;
-            cursor: pointer;
-            box-shadow: 0 0 15px rgba(0,255,204,0.4);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
             transition: transform 0.1s;
+            touch-action: manipulation;
         }
-        .finish-btn:hover { transform: scale(1.05); background: linear-gradient(135deg, #00ffff, #00b386); }
+        .btn-team:active { transform: scale(0.95); }
 
-        .reset-btn {
-            background-color: #333;
-            color: #666;
-            border: 1px solid #444;
-            padding: 12px 20px;
+        .btn-t1 { background-color: #e53e3e; }
+        .btn-t2 { background-color: #dd6b20; }
+        .btn-t3 { background-color: #b7791f; }
+        .btn-t4 { background-color: #2c7a7b; }
+        .btn-t5 { background-color: #2b6cb0; }
+
+        .btn-minus {
+            background-color: #2d2d2d;
+            color: #a0aec0;
+            border: 1px solid #4a5568;
+            padding: 5px 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 4px;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .footer-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, #00b4db, #0083b0);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 900;
+            border: none;
+            padding: 12px 35px;
             border-radius: 30px;
             cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 180, 219, 0.4);
+            touch-action: manipulation;
         }
-        .reset-btn:hover { color: #fff; background-color: #ff3333; }
 
-        /* 꽃가루 캔버스 레이어 */
-        #confetti-canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 999;
+        .btn-util {
+            background-color: transparent;
+            color: #4a5568;
+            border: none;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        @media (min-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .subtitle { font-size: 1.05rem; }
+            .gauge-cell { height: 75px; }
+            .score-display { font-size: 1.6rem; }
+            .btn-team { font-size: 1.2rem; padding: 15px 10px; }
         }
     </style>
 </head>
 <body>
 
-    <canvas id="confetti-canvas"></canvas>
-
-    <h1>💡 장학 싱크탱크 역발상 경매</h1>
-    <div class="subtitle">모둠 버튼 클릭: 1칸 상승(+) | [- 1칸] 버튼: 1칸 하락(-)</div>
-
-    <div class="chart-container">
-        <div class="bar-wrapper team-1"><div class="bar-track" id="track-1"></div></div>
-        <div class="bar-wrapper team-2"><div class="bar-track" id="track-2"></div></div>
-        <div class="bar-wrapper team-3"><div class="bar-track" id="track-3"></div></div>
-        <div class="bar-wrapper team-4"><div class="bar-track" id="track-4"></div></div>
-        <div class="bar-wrapper team-5"><div class="bar-track" id="track-5"></div></div>
+    <div class="header-container">
+        <!-- ★ [수정] 메인 화면 타이틀 '장학 싱크탱크' 제거 완료 -->
+        <h1>💡 역발상 경매</h1>
+        <div class="subtitle">모둠 버튼 클릭: 1칸 상승(+) | [- 1칸] 버튼: 1칸 하락(-)</div>
     </div>
 
-    <div class="control-container">
-        <div class="btn-group team-1">
-            <div class="score-display" id="score-1">0 칸</div>
-            <button class="btn-main" onclick="changeScore(1, 1)">1모둠</button>
-            <div class="btn-sub-container"><button class="btn-sub" onclick="changeScore(1, -1)">- 1칸</button></div>
-        </div>
-        <div class="btn-group team-2">
-            <div class="score-display" id="score-2">0 칸</div>
-            <button class="btn-main" onclick="changeScore(2, 1)">2모둠</button>
-            <div class="btn-sub-container"><button class="btn-sub" onclick="changeScore(2, -1)">- 1칸</button></div>
-        </div>
-        <div class="btn-group team-3">
-            <div class="score-display" id="score-3">0 칸</div>
-            <button class="btn-main" onclick="changeScore(3, 1)">3모둠</button>
-            <div class="btn-sub-container"><button class="btn-sub" onclick="changeScore(3, -1)">- 1칸</button></div>
-        </div>
-        <div class="btn-group team-4">
-            <div class="score-display" id="score-4">0 칸</div>
-            <button class="btn-main" onclick="changeScore(4, 1)">4모둠</button>
-            <div class="btn-sub-container"><button class="btn-sub" onclick="changeScore(4, -1)">- 1칸</button></div>
-        </div>
-        <div class="btn-group team-5">
-            <div class="score-display" id="score-5">0 칸</div>
-            <button class="btn-main" onclick="changeScore(5, 1)">5모둠</button>
-            <div class="btn-sub-container"><button class="btn-sub" onclick="changeScore(5, -1)">- 1칸</button></div>
+    <div class="board-container">
+        <div class="grid-columns">
+            <!-- 1모둠 ~ 5모둠 게이지 컬럼 (각 5칸) -->
+            <div class="team-column team-1" id="gauge-t1"></div>
+            <div class="team-column team-2" id="gauge-t2"></div>
+            <div class="team-column team-3" id="gauge-t3"></div>
+            <div class="team-column team-4" id="gauge-t4"></div>
+            <div class="team-column team-5" id="gauge-t5"></div>
         </div>
     </div>
 
-    <div class="action-bar">
-        <button class="finish-btn" onclick="finishAuction()">🔨 경매 종료 (피날레)</button>
-        <button class="reset-btn" onclick="resetAll(false)">강제 초기화</button>
+    <div class="control-panel">
+        <!-- 1모둠 컨트롤 -->
+        <div class="team-control">
+            <div class="score-display"><span id="score-t1">0</span> 칸</div>
+            <button class="btn-team btn-t1" onclick="changeScore(1, 1)">1모둠</button>
+            <button class="btn-minus" onclick="changeScore(1, -1)">- 1칸</button>
+        </div>
+        <!-- 2모둠 컨트롤 -->
+        <div class="team-control">
+            <div class="score-display"><span id="score-t2">0</span> 칸</div>
+            <button class="btn-team btn-t2" onclick="changeScore(2, 1)">2모둠</button>
+            <button class="btn-minus" onclick="changeScore(2, -1)">- 1칸</button>
+        </div>
+        <!-- 3모둠 컨트롤 -->
+        <div class="team-control">
+            <div class="score-display"><span id="score-t3">0</span> 칸</div>
+            <button class="btn-team btn-t3" onclick="changeScore(3, 1)">3모둠</button>
+            <button class="btn-minus" onclick="changeScore(3, -1)">- 1칸</button>
+        </div>
+        <!-- 4모둠 컨트롤 -->
+        <div class="team-control">
+            <div class="score-display"><span id="score-t4">0</span> 칸</div>
+            <button class="btn-team btn-t4" onclick="changeScore(4, 1)">4모둠</button>
+            <button class="btn-minus" onclick="changeScore(4, -1)">- 1칸</button>
+        </div>
+        <!-- 5모둠 컨트롤 -->
+        <div class="team-control">
+            <div class="score-display"><span id="score-t5">0</span> 칸</div>
+            <button class="btn-team btn-t5" onclick="changeScore(5, 1)">5모둠</button>
+            <button class="btn-minus" onclick="changeScore(5, -1)">- 1칸</button>
+        </div>
+    </div>
+
+    <div class="footer-controls">
+        <button class="btn-action" onclick="endAuction()">🔨 경매 종료 (피날레)</button>
+        <button class="btn-util" onclick="resetAll()">강제 초기화</button>
     </div>
 
     <script>
-        const MAX_BLOCKS = 20;
-        let scores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-        
-        // 꽃가루 엔진 설정
-        const canvas = document.getElementById('confetti-canvas');
-        const ctx = canvas.getContext('2d');
-        let confetti = [];
-        let animationFrameId = null;
+        const maxCells = 5;
+        const scores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
 
-        window.onload = function() {
-            resizeCanvas();
-            window.addEventListener('resize', resizeCanvas);
-            
+        // 게이지 셀 동적 초기화 (밑에서부터 차오르는 시각적 정렬)
+        function createGauges() {
             for (let t = 1; t <= 5; t++) {
-                const track = document.getElementById(`track-${t}`);
-                for (let i = 0; i < MAX_BLOCKS; i++) {
-                    const block = document.createElement('div');
-                    block.classList.add('bar-block');
-                    track.appendChild(block);
+                const container = document.getElementById(`gauge-t${t}`);
+                container.innerHTML = '';
+                for (let i = 0; i < maxCells; i++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('gauge-cell');
+                    cell.id = `cell-t${t}-${maxCells - i}`; // 아래쪽 셀이 1번이 되도록 ID 부여
+                    container.appendChild(cell);
                 }
             }
-            updateDisplay();
         }
 
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
+        function changeScore(teamId, value) {
+            let currentScore = scores[teamId];
+            currentScore += value;
 
-        function changeScore(team, val) {
-            let newScore = scores[team] + val;
-            if (newScore >= 0 && newScore <= MAX_BLOCKS) {
-                scores[team] = newScore;
-                updateDisplay();
+            if (currentScore < 0) currentScore = 0;
+            if (currentScore > maxCells) currentScore = maxCells;
+
+            scores[teamId] = currentScore;
+            document.getElementById(`score-t${teamId}`).innerText = currentScore;
+
+            // 게이지 바 그래픽 실시간 갱신
+            for (let i = 1; i <= maxCells; i++) {
+                const cell = document.getElementById(`cell-t${teamId}-${i}`);
+                if (i <= currentScore) {
+                    cell.classList.add('active');
+                } else {
+                    cell.classList.remove('active');
+                }
             }
         }
 
-        function updateDisplay() {
+        function endAuction() {
+            let winnerTeam = [];
+            let maxScore = -1;
+
             for (let t = 1; t <= 5; t++) {
-                document.getElementById(`score-${t}`).innerText = `${scores[t]} 칸`;
-                const track = document.getElementById(`track-${t}`);
-                const blocks = track.getElementsByClassName('bar-block');
-                for (let i = 0; i < MAX_BLOCKS; i++) {
-                    if (i < scores[t]) {
-                        blocks[i].classList.add('active-block');
-                    } else {
-                        blocks[i].classList.remove('active-block');
+                if (scores[t] > maxScore) {
+                    maxScore = scores[t];
+                    winnerTeam = [t];
+                } else if (scores[t] === maxScore && maxScore > 0) {
+                    winnerTeam.push(t);
+                }
+            }
+
+            if (maxScore <= 0) {
+                alert("🔨 경매 낙찰 품목이 아직 없습니다. 낙찰된 모둠의 칸을 올려주세요!");
+            } else {
+                alert(`🎉 경매 종료!\n최고의 안목으로 대상을 저격한 [ ${winnerTeam.join('모둠, ')}모둠 ] 축하합니다! 👏`);
+            }
+        }
+
+        function resetAll() {
+            if (confirm("모든 모둠의 전광판 점수를 초기화하시겠습니까?")) {
+                for (let t = 1; t <= 5; t++) {
+                    scores[t] = 0;
+                    document.getElementById(`score-t${t}`).innerText = 0;
+                    for (let i = 1; i <= maxCells; i++) {
+                        document.getElementById(`cell-t${t}-${i}`).classList.remove('active');
                     }
                 }
             }
         }
 
-        // 경매 종료 및 꽃가루 효과 연출
-        function finishAuction() {
-            // 최고점 모둠 찾기
-            let maxScore = -1;
-            let winners = [];
-            for (let t = 1; t <= 5; t++) {
-                if (scores[t] > maxScore) {
-                    maxScore = scores[t];
-                    winners = [t];
-                } else if (scores[t] === maxScore && maxScore > 0) {
-                    winners.push(t);
-                }
-            }
-
-            if (maxScore <= 0) {
-                alert("아직 점수가 입력되지 않았습니다.");
-                return;
-            }
-
-            // 꽃가루 생성 시작
-            initConfetti();
-            animateConfetti();
-
-            // 0.5초 후 알림창 팝업 (꽃가루가 날리는 중에 뜸)
-            setTimeout(() => {
-                alert(`🎉 경매가 마감되었습니다!\n축하합니다! 이번 매물은 [ ${winners.join('모둠, ')}모둠 ]이 낙찰받았습니다!\n\n(확인을 누르면 다음 라운드를 위해 스코어가 초기화됩니다.)`);
-                resetAll(true);
-            }, 300);
-        }
-
-        function resetAll(quiet) {
-            if (quiet || confirm("정말로 모든 점수를 초기화하시겠습니까?")) {
-                scores = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-                updateDisplay();
-                // 꽃가루 애니메이션 정지 및 삭제
-                cancelAnimationFrame(animationFrameId);
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                confetti = [];
-            }
-        }
-
-        // 꽃가루 객체 생성 함수
-        function initConfetti() {
-            confetti = [];
-            const colors = ['#ff3366', '#ff9933', '#ffff33', '#33cc66', '#3399ff', '#00ffcc', '#ff00ff'];
-            for (let i = 0; i < 150; i++) {
-                confetti.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height - canvas.height,
-                    r: Math.random() * 6 + 4,
-                    d: Math.random() * canvas.height,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    tilt: Math.random() * 10 - 5,
-                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
-                    tiltAngle: 0
-                });
-            }
-        }
-
-        // 꽃가루 애니메이션 무한 루프
-        function animateConfetti() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            let remaining = false;
-
-            for (let i = 0; i < confetti.length; i++) {
-                let p = confetti[i];
-                p.tiltAngle += p.tiltAngleIncremental;
-                p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
-                p.x += Math.sin(p.tiltAngle);
-                p.tilt = Math.sin(p.tiltAngle - i / 5) * 15;
-
-                if (p.y <= canvas.height) {
-                    remaining = true;
-                }
-
-                ctx.beginPath();
-                ctx.lineWidth = p.r;
-                ctx.strokeStyle = p.color;
-                ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
-                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
-                ctx.stroke();
-            }
-
-            if (remaining) {
-                animationFrameId = requestAnimationFrame(animateConfetti);
-            }
+        window.onload = function() {
+            createGauges();
         }
     </script>
 </body>
